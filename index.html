@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudySprint — Smart Study Planner</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --warning-bg: #fffbeb;
+      --warning-border: #f59e0b;
+      --success-bg: #ecfdf5;
+      --success-border: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 3rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    /* Header & Quote */
+    .topbar {
+      background: linear-gradient(135deg, #4338ca 0%, #6d28d9 55%, #2563eb 100%);
+      color: #fff;
+      padding: 1.5rem 0;
+      margin-bottom: 1.35rem;
+      box-shadow: 0 4px 14px rgba(67, 56, 202, 0.2);
+    }
+
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .topbar h1 {
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .topbar p {
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    .quote-card {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      max-width: 410px;
+      flex: 1 1 280px;
+    }
+
+    .quote-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      margin-bottom: 0.35rem;
+    }
+
+    .quote-text {
+      font-size: 0.88rem;
+      font-style: italic;
+      margin-bottom: 0.45rem;
+    }
+
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 0.78rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+    }
+
+    .btn-ghost-light:hover {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    h2 {
+      font-size: 1.12rem;
+      margin-bottom: 0.85rem;
+    }
+
+    h3 {
+      font-size: 0.95rem;
+      margin-bottom: 0.6rem;
+      color: var(--muted);
+    }
+
+    .muted-text {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 0.8rem;
+    }
+
+    /* Alerts & AI Coach */
+    .alerts-coach-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1.2rem;
+    }
+
+    .alerts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .alert-item {
+      padding: 0.78rem 0.95rem;
+      border-radius: 10px;
+      border-left: 4px solid var(--warning-border);
+      background: var(--warning-bg);
+      font-weight: 500;
+      font-size: 0.92rem;
+    }
+
+    .alert-item.good {
+      border-left-color: var(--success-border);
+      background: var(--success-bg);
+    }
+
+    .coach-box {
+      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+      border: 1px solid #c7d2fe;
+      border-radius: 10px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .coach-tip {
+      font-size: 0.9rem;
+      color: #1e1b4b;
+      background: #ffffff;
+      border: 1px solid #e0e7ff;
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+    }
+
+    /* 7-Day Calendar Strip */
+    .calendar-strip-wrapper {
+      margin-bottom: 1.15rem;
+    }
+
+    .week-calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.45rem;
+    }
+
+    .cal-day {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem 0.3rem;
+      text-align: center;
+    }
+
+    .cal-day.studied {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+
+    .cal-day.today {
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .cal-weekday {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .cal-date {
+      display: block;
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0.15rem 0;
+    }
+
+    .cal-mins {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.1rem 0.38rem;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--muted);
+    }
+
+    .cal-day.studied .cal-mins {
+      background: #10b981;
+      color: #fff;
+    }
+
+    /* Dashboard */
+    .dashboard-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .dashboard-header h2 {
+      margin-bottom: 0;
+    }
+
+    .goal-setter {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .goal-setter input {
+      width: 82px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat-box {
+      border-radius: 10px;
+      padding: 0.85rem;
+      border: 1px solid var(--border);
+    }
+
+    .stat-indigo { background: #eef2ff; border-color: #c7d2fe; }
+    .stat-rose { background: #fff1f2; border-color: #fecdd3; }
+    .stat-emerald { background: #ecfdf5; border-color: #a7f3d0; }
+    .stat-amber { background: #fffbeb; border-color: #fde68a; }
+
+    .stat-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      color: var(--text);
+    }
+
+    .progress-wrapper {
+      margin-bottom: 1.2rem;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 15px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 0.35rem;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #06b6d4);
+      transition: width 0.3s ease;
+    }
+
+    /* Subject Bar Chart */
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: 115px 1fr 72px;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+    }
+
+    .chart-track {
+      background: #e2e8f0;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .chart-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #3b82f6);
+      border-radius: 999px;
+    }
+
+    /* Two-Column Grid: Bonus Tools + Form */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 1.2rem;
+    }
+
+    .bonus-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .bonus-stack .card {
+      margin-bottom: 0;
+    }
+
+    /* Exam Countdown */
+    .exam-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.7rem;
+    }
+
+    .exam-row input[type="text"] {
+      flex: 1 1 130px;
+    }
+
+    .exam-row input[type="date"] {
+      flex: 1 1 130px;
+    }
+
+    .countdown-banner {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--primary);
+      font-size: 0.95rem;
+    }
+
+    /* Focus Time Tracker */
+    .timer-presets {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+
+    .preset-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      font-size: 0.8rem;
+      padding: 0.38rem 0.6rem;
+      border: 1px solid var(--border);
+    }
+
+    .preset-btn.active {
+      background: #e0e7ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .timer-display {
+      font-size: 2.55rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.04em;
+      padding: 0.85rem;
+      margin-bottom: 0.85rem;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .full-width {
+      width: 100%;
+    }
+
+    /* Form & Emoji Confidence Picker */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .full-span {
+      grid-column: 1 / -1;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    label {
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    input, select {
+      padding: 0.55rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.94rem;
+      width: 100%;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid #c7d2fe;
+      border-color: var(--primary);
+    }
+
+    .emoji-picker {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.45rem;
+    }
+
+    .emoji-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      padding: 0.55rem 0.25rem;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .emoji-btn:hover {
+      transform: translateY(-2px);
+      border-color: #a5b4fc;
+    }
+
+    .emoji-btn.selected {
+      background: #eef2ff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.18);
+    }
+
+    .emoji-face {
+      font-size: 1.45rem;
+      line-height: 1.1;
+    }
+
+    .emoji-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .emoji-btn.selected .emoji-label {
+      color: var(--primary);
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.88rem;
+      margin-top: 0.6rem;
+      min-height: 1.2rem;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 0.65rem;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      background: #0369a1;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Filters & History */
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .history-header h2 {
+      margin-bottom: 0;
+    }
+
+    .badge {
+      background: #e0e7ff;
+      color: var(--primary);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr 1fr auto;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .history-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafbfc;
+    }
+
+    .history-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    @media (max-width: 820px) {
+      .alerts-coach-grid,
+      .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+      .week-calendar {
+        gap: 0.3rem;
+      }
+      .cal-day {
+        padding: 0.45rem 0.15rem;
+      }
+      .emoji-picker {
+        gap: 0.3rem;
+      }
+      .emoji-label {
+        font-size: 0.65rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <h1>🚀 StudySprint</h1>
+        <p>Turn daily study sessions into clear insights, streaks, and weekly wins.</p>
+      </div>
+      <div class="quote-card" aria-label="Motivational Quote">
+        <span class="quote-badge">✨ Daily Boost</span>
+        <p id="quoteText" class="quote-text">"Small daily progress adds up to big exam results."</p>
+        <button type="button" id="nextQuoteBtn" class="btn-ghost-light">New Quote ↻</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- F6 Smart Alerts + Bonus AI Study Coach -->
+    <div class="alerts-coach-grid">
+      <section class="card" aria-label="Smart Alerts">
+        <h2>🔔 Smart Alerts</h2>
+        <div id="alertsList" class="alerts-list"></div>
+      </section>
+
+      <section class="card" aria-label="AI Study Coach">
+        <h2>🤖 Smart Study Coach</h2>
+        <div class="coach-box">
+          <div id="coachTip1" class="coach-tip">Log a session to unlock personalized study suggestions!</div>
+          <div id="coachTip2" class="coach-tip">Tip: Aim for short daily revision blocks on low-confidence subjects.</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- F5 Goal & Dashboard -->
+    <section class="card dashboard-section">
+      <div class="dashboard-header">
+        <h2>📊 Weekly Dashboard (Last 7 Days)</h2>
+        <div class="goal-setter">
+          <label for="weeklyGoalInput">Weekly Target (hrs):</label>
+          <input type="number" id="weeklyGoalInput" min="1" max="168" step="0.5" value="10" />
+          <button type="button" id="saveGoalBtn" class="btn-secondary">Update Goal</button>
+        </div>
+      </div>
+
+      <div class="calendar-strip-wrapper">
+        <h3>📅 7-Day Study Activity Calendar</h3>
+        <div id="weekCalendar" class="week-calendar"></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box stat-indigo">
+          <span class="stat-label">⏱️ Studied (Last 7 Days)</span>
+          <strong id="totalHoursStat" class="stat-value">0.0 hrs</strong>
+        </div>
+        <div class="stat-box stat-rose">
+          <span class="stat-label">🎯 Weakest Subject</span>
+          <strong id="weakestSubjectStat" class="stat-value">No data yet</strong>
+        </div>
+        <div class="stat-box stat-emerald">
+          <span class="stat-label">🏆 Weekly Goal Progress</span>
+          <strong id="goalPercentStat" class="stat-value">0%</strong>
+        </div>
+        <div class="stat-box stat-amber">
+          <span class="stat-label">🔥 Study Streak</span>
+          <strong id="streakStat" class="stat-value">0 days</strong>
+        </div>
+      </div>
+
+      <div class="progress-wrapper">
+        <div class="progress-bar-bg">
+          <div id="goalProgressBar" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+        <small id="goalProgressText">0.0 / 10.0 hours completed</small>
+      </div>
+
+      <div class="chart-box">
+        <h3>📚 Study Time per Subject (Last 7 Days)</h3>
+        <div id="subjectChart" class="bar-chart"></div>
+      </div>
+    </section>
+
+    <!-- Bonus Countdown + Timer & F1/F3 Form -->
+    <div class="two-col-grid">
+      <div class="bonus-stack">
+        <!-- Bonus: Exam Countdown -->
+        <section class="card">
+          <h2>📆 Exam Countdown</h2>
+          <div class="exam-row">
+            <input type="text" id="examNameInput" placeholder="Exam name (e.g., Finals)" />
+            <input type="date" id="examDateInput" />
+            <button type="button" id="saveExamBtn" class="btn-secondary">Set</button>
+          </div>
+          <div id="examCountdownDisplay" class="countdown-banner">Set an exam date to start countdown</div>
+        </section>
+
+        <!-- Bonus: Focus Timer -->
+        <section class="card">
+          <h2>⏳ Focus Time Tracker</h2>
+          <p class="muted-text">Time your study sprint and send the minutes straight to your log.</p>
+
+          <div class="timer-presets">
+            <button type="button" class="preset-btn active" data-mins="25">25m Sprint</button>
+            <button type="button" class="preset-btn" data-mins="45">45m Deep Focus</button>
+            <button type="button" class="preset-btn" data-mins="15">15m Quick Revision</button>
+          </div>
+
+          <div class="timer-display" id="timerDisplay">25:00</div>
+
+          <div class="timer-controls">
+            <button type="button" id="startTimerBtn" class="btn-primary">▶ Start</button>
+            <button type="button" id="pauseTimerBtn" class="btn-secondary">⏸ Pause</button>
+            <button type="button" id="resetTimerBtn" class="btn-outline">↺ Reset</button>
+          </div>
+
+          <button type="button" id="useTimerMinsBtn" class="btn-accent full-width">
+            ➕ Use Elapsed Time in Study Log
+          </button>
+        </section>
+      </div>
+
+      <!-- F1 & F3: Add / Edit Study Session -->
+      <section class="card form-section">
+        <h2 id="formTitle">✍️ Log a Study Session</h2>
+        <form id="studyForm" novalidate>
+          <input type="hidden" id="editId" />
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="sessionDate">📅 Date *</label>
+              <input type="date" id="sessionDate" required />
+            </div>
+
+            <div class="form-group">
+              <label for="sessionSubject">📘 Subject *</label>
+              <input
+                type="text"
+                id="sessionSubject"
+                list="subjectSuggestions"
+                placeholder="e.g., Science, Maths, English"
+                required
+              />
+              <datalist id="subjectSuggestions">
+                <option value="Science"></option>
+                <option value="Maths"></option>
+                <option value="English"></option>
+                <option value="History"></option>
+                <option value="Computer Science"></option>
+              </datalist>
+            </div>
+
+            <div class="form-group">
+              <label for="sessionMinutes">⏱️ Minutes Studied *</label>
+              <input type="number" id="sessionMinutes" min="1" max="1440" placeholder="e.g., 45" required />
+            </div>
+
+            <div class="form-group full-span">
+              <label>😊 Confidence Level (1–5) *</label>
+              <input type="hidden" id="sessionConfidence" required />
+              <div class="emoji-picker" id="emojiPicker" role="radiogroup" aria-label="Confidence Rating">
+                <button type="button" class="emoji-btn" data-val="1" title="1 - Very Low">
+                  <span class="emoji-face">😫</span>
+                  <span class="emoji-label">1 · Tough</span>
+                </button>
+                <button type="button" class="emoji-btn" data-val="2" title="2 - Low">
+                  <span class="emoji-face">😕</span>
+                  <span class="emoji-label">2 · Shaky</span>
+                </button>
+                <button type="button" class="emoji-btn" data-val="3" title="3 - Moderate">
+                  <span class="emoji-face">😐</span>
+                  <span class="emoji-label">3 · Okay</span>
+                </button>
+                <button type="button" class="emoji-btn" data-val="4" title="4 - Good">
+                  <span class="emoji-face">🙂</span>
+                  <span class="emoji-label">4 · Good</span>
+                </button>
+                <button type="button" class="emoji-btn" data-val="5" title="5 - Strong">
+                  <span class="emoji-face">🤩</span>
+                  <span class="emoji-label">5 · Confident</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p id="formError" class="error-msg" role="alert"></p>
+
+          <div class="form-actions">
+            <button type="submit" id="submitBtn" class="btn-primary">Add Session</button>
+            <button type="button" id="cancelEditBtn" class="btn-secondary hidden">Cancel Edit</button>
+            <button type="button" id="loadSampleBtn" class="btn-outline">Load Sample Data</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- F2 & F4: Filter, Search & Saved History -->
+    <section class="card history-section">
+      <div class="history-header">
+        <h2>🗂️ Saved Study History</h2>
+        <span id="recordCount" class="badge">0 sessions</span>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="🔍 Search subject..." />
+        <select id="subjectFilter">
+          <option value="ALL">All Subjects</option>
+        </select>
+        <input type="date" id="fromDateFilter" title="From Date" />
+        <input type="date" id="toDateFilter" title="To Date" />
+        <button type="button" id="clearFiltersBtn" class="btn-secondary">Reset</button>
+      </div>
+
+      <div id="historyList" class="history-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEYS = {
+      SESSIONS: "studysprint_sessions_v1",
+      GOAL: "studysprint_weekly_goal_v1",
+      EXAM: "studysprint_exam_v1"
+    };
+
+    const CONFIDENCE_EMOJIS = {
+      1: "😫 1/5 (Tough)",
+      2: "😕 2/5 (Shaky)",
+      3: "😐 3/5 (Okay)",
+      4: "🙂 4/5 (Good)",
+      5: "🤩 5/5 (Confident)"
+    };
+
+    const MOTIVATIONAL_QUOTES = [
+      "Small daily progress adds up to big exam results.",
+      "Focus on your weakest subject for 30 minutes today—future you will thank you.",
+      "Consistency beats cramming every single time.",
+      "Don't break the 7-day chain! Even 20 minutes keeps momentum alive.",
+      "Mistakes during revision are just stepping stones to mastery."
+    ];
+
+    let sessions = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSIONS)) || [];
+    let weeklyGoalHours = parseFloat(localStorage.getItem(STORAGE_KEYS.GOAL)) || 10;
+    let examInfo = JSON.parse(localStorage.getItem(STORAGE_KEYS.EXAM)) || { name: "", date: "" };
+    let quoteIndex = 0;
+
+    // DOM Elements
+    const quoteText = document.getElementById("quoteText");
+    const nextQuoteBtn = document.getElementById("nextQuoteBtn");
+
+    const studyForm = document.getElementById("studyForm");
+    const editIdInput = document.getElementById("editId");
+    const dateInput = document.getElementById("sessionDate");
+    const subjectInput = document.getElementById("sessionSubject");
+    const minutesInput = document.getElementById("sessionMinutes");
+    const confidenceInput = document.getElementById("sessionConfidence");
+    const emojiButtons = document.querySelectorAll(".emoji-btn");
+    const formError = document.getElementById("formError");
+    const formTitle = document.getElementById("formTitle");
+    const submitBtn = document.getElementById("submitBtn");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const loadSampleBtn = document.getElementById("loadSampleBtn");
+
+    const weeklyGoalInput = document.getElementById("weeklyGoalInput");
+    const saveGoalBtn = document.getElementById("saveGoalBtn");
+    const weekCalendar = document.getElementById("weekCalendar");
+    const totalHoursStat = document.getElementById("totalHoursStat");
+    const weakestSubjectStat = document.getElementById("weakestSubjectStat");
+    const goalPercentStat = document.getElementById("goalPercentStat");
+    const streakStat = document.getElementById("streakStat");
+    const goalProgressBar = document.getElementById("goalProgressBar");
+    const goalProgressText = document.getElementById("goalProgressText");
+    const subjectChart = document.getElementById("subjectChart");
+    const alertsList = document.getElementById("alertsList");
+    const coachTip1 = document.getElementById("coachTip1");
+    const coachTip2 = document.getElementById("coachTip2");
+
+    const examNameInput = document.getElementById("examNameInput");
+    const examDateInput = document.getElementById("examDateInput");
+    const saveExamBtn = document.getElementById("saveExamBtn");
+    const examCountdownDisplay = document.getElementById("examCountdownDisplay");
+
+    const searchInput = document.getElementById("searchInput");
+    const subjectFilter = document.getElementById("subjectFilter");
+    const fromDateFilter = document.getElementById("fromDateFilter");
+    const toDateFilter = document.getElementById("toDateFilter");
+    const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+    const historyList = document.getElementById("historyList");
+    const recordCount = document.getElementById("recordCount");
+
+    // Quotes
+    nextQuoteBtn.addEventListener("click", () => {
+      quoteIndex = (quoteIndex + 1) % MOTIVATIONAL_QUOTES.length;
+      quoteText.textContent = `"${MOTIVATIONAL_QUOTES[quoteIndex]}"`;
+    });
+
+    // Emoji Confidence Selector
+    function setSelectedConfidence(val) {
+      confidenceInput.value = val ? String(val) : "";
+      emojiButtons.forEach((btn) => {
+        btn.classList.toggle("selected", btn.dataset.val === String(val));
+      });
+    }
+
+    emojiButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setSelectedConfidence(btn.dataset.val);
+      });
+    });
+
+    // Focus Time Tracker
+    const timerDisplay = document.getElementById("timerDisplay");
+    const startTimerBtn = document.getElementById("startTimerBtn");
+    const pauseTimerBtn = document.getElementById("pauseTimerBtn");
+    const resetTimerBtn = document.getElementById("resetTimerBtn");
+    const useTimerMinsBtn = document.getElementById("useTimerMinsBtn");
+    const presetBtns = document.querySelectorAll(".preset-btn");
+
+    let presetSeconds = 25 * 60;
+    let remainingSeconds = presetSeconds;
+    let timerInterval = null;
+
+    function updateTimerUI() {
+      const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+      const secs = String(remainingSeconds % 60).padStart(2, "0");
+      timerDisplay.textContent = `${mins}:${secs}`;
+    }
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        presetBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        presetSeconds = Number(btn.dataset.mins) * 60;
+        remainingSeconds = presetSeconds;
+        updateTimerUI();
+      });
+    });
+
+    startTimerBtn.addEventListener("click", () => {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (remainingSeconds > 0) {
+          remainingSeconds--;
+          updateTimerUI();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          alert("🎉 Sprint complete! Click 'Use Elapsed Time in Study Log' to save your session.");
+        }
+      }, 1000);
+    });
+
+    pauseTimerBtn.addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    });
+
+    resetTimerBtn.addEventListener("click", () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      remainingSeconds = presetSeconds;
+      updateTimerUI();
+    });
+
+    useTimerMinsBtn.addEventListener("click", () => {
+      const elapsedSecs = presetSeconds - remainingSeconds;
+      const elapsedMins = Math.max(1, Math.round(elapsedSecs / 60));
+      minutesInput.value = elapsedMins;
+      subjectInput.focus();
+    });
+
+    // Date Helpers
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function offsetDateISO(daysAgo) {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - daysAgo);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function daysBetween(isoDateStr) {
+      const [y, m, d] = isoDateStr.split("-").map(Number);
+      const entryDate = new Date(y, m - 1, d);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return Math.floor((today - entryDate) / (1000 * 60 * 60 * 24));
+    }
+
+    function isValidCalendarDate(dateStr) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d;
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEYS.SESSIONS, JSON.stringify(sessions));
+      localStorage.setItem(STORAGE_KEYS.GOAL, String(weeklyGoalHours));
+      localStorage.setItem(STORAGE_KEYS.EXAM, JSON.stringify(examInfo));
+    }
+
+    // Exam Countdown
+    saveExamBtn.addEventListener("click", () => {
+      const nameVal = examNameInput.value.trim() || "Upcoming Exam";
+      const dateVal = examDateInput.value.trim();
+      if (!dateVal || !isValidCalendarDate(dateVal)) {
+        alert("Please pick a valid exam date.");
+        return;
+      }
+      examInfo = { name: nameVal, date: dateVal };
+      saveToStorage();
+      renderExamCountdown();
+    });
+
+    function renderExamCountdown() {
+      examNameInput.value = examInfo.name || "";
+      examDateInput.value = examInfo.date || "";
+      if (!examInfo.date) {
+        examCountdownDisplay.textContent = "Set an exam date to start countdown";
+        return;
+      }
+      const diff = -daysBetween(examInfo.date); // positive if in future
+      if (diff > 0) {
+        examCountdownDisplay.textContent = `⏳ ${diff} day${diff === 1 ? "" : "s"} left until ${examInfo.name}!`;
+      } else if (diff === 0) {
+        examCountdownDisplay.textContent = `🔥 ${examInfo.name} is TODAY! You've got this!`;
+      } else {
+        examCountdownDisplay.textContent = `✅ ${examInfo.name} was ${Math.abs(diff)} day(s) ago.`;
+      }
+    }
+
+    // F1: Validation & Add/Update Entry
+    studyForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      formError.textContent = "";
+
+      const dateVal = dateInput.value.trim();
+      const subjectVal = subjectInput.value.trim();
+      const minutesVal = Number(minutesInput.value);
+      const confidenceVal = Number(confidenceInput.value);
+
+      if (!dateVal || !isValidCalendarDate(dateVal)) {
+        formError.textContent = "Please enter a valid calendar date.";
+        return;
+      }
+      if (daysBetween(dateVal) < 0) {
+        formError.textContent = "Future dates are not allowed. Choose today or an earlier date.";
+        return;
+      }
+      if (!subjectVal) {
+        formError.textContent = "Please enter a subject name.";
+        return;
+      }
+      if (!Number.isFinite(minutesVal) || minutesVal <= 0 || minutesVal > 1440) {
+        formError.textContent = "Minutes studied must be a positive number between 1 and 1440.";
+        return;
+      }
+      if (![1, 2, 3, 4, 5].includes(confidenceVal)) {
+        formError.textContent = "Please tap a confidence emoji rating from 1 to 5.";
+        return;
+      }
+
+      const editingId = editIdInput.value;
+      if (editingId) {
+        sessions = sessions.map((item) =>
+          item.id === editingId
+            ? { ...item, date: dateVal, subject: subjectVal, minutes: minutesVal, confidence: confidenceVal }
+            : item
+        );
+        resetFormMode();
+      } else {
+        sessions.push({
+          id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+          date: dateVal,
+          subject: subjectVal,
+          minutes: minutesVal,
+          confidence: confidenceVal,
+          createdAt: Date.now()
+        });
+      }
+
+      saveToStorage();
+      studyForm.reset();
+      setSelectedConfidence("");
+      dateInput.value = getTodayISO();
+      renderAll();
+    });
+
+    function resetFormMode() {
+      editIdInput.value = "";
+      formTitle.textContent = "✍️ Log a Study Session";
+      submitBtn.textContent = "Add Session";
+      cancelEditBtn.classList.add("hidden");
+      formError.textContent = "";
+    }
+
+    cancelEditBtn.addEventListener("click", () => {
+      studyForm.reset();
+      setSelectedConfidence("");
+      dateInput.value = getTodayISO();
+      resetFormMode();
+    });
+
+    // F3: Edit and Delete
+    window.startEdit = function (id) {
+      const item = sessions.find((s) => s.id === id);
+      if (!item) return;
+      editIdInput.value = item.id;
+      dateInput.value = item.date;
+      subjectInput.value = item.subject;
+      minutesInput.value = item.minutes;
+      setSelectedConfidence(item.confidence);
+
+      formTitle.textContent = "✏️ Edit Study Session";
+      submitBtn.textContent = "Save Changes";
+      cancelEditBtn.classList.remove("hidden");
+      formError.textContent = "";
+      studyForm.scrollIntoView({ behavior: "smooth" });
+    };
+
+    window.deleteSession = function (id) {
+      sessions = sessions.filter((s) => s.id !== id);
+      if (editIdInput.value === id) resetFormMode();
+      saveToStorage();
+      renderAll();
+    };
+
+    // F5: Goal Update
+    saveGoalBtn.addEventListener("click", () => {
+      const val = parseFloat(weeklyGoalInput.value);
+      if (!Number.isFinite(val) || val <= 0) {
+        alert("Please enter a valid positive weekly hours goal.");
+        weeklyGoalInput.value = weeklyGoalHours;
+        return;
+      }
+      weeklyGoalHours = val;
+      saveToStorage();
+      renderAll();
+    });
+
+    // Sample Fictional Data
+    loadSampleBtn.addEventListener("click", () => {
+      sessions = [
+        { id: "sample-1", date: getTodayISO(), subject: "Maths", minutes: 60, confidence: 3, createdAt: 4 },
+        { id: "sample-2", date: offsetDateISO(1), subject: "English", minutes: 45, confidence: 5, createdAt: 3 },
+        { id: "sample-3", date: offsetDateISO(4), subject: "Science", minutes: 50, confidence: 1, createdAt: 2 },
+        { id: "sample-4", date: offsetDateISO(5), subject: "History", minutes: 40, confidence: 4, createdAt: 1 }
+      ];
+      saveToStorage();
+      renderAll();
+    });
+
+    function calculateStreak() {
+      const studiedDates = new Set(sessions.map((s) => s.date));
+      let streak = 0;
+      let offset = studiedDates.has(getTodayISO()) ? 0 : 1;
+      while (studiedDates.has(offsetDateISO(offset))) {
+        streak++;
+        offset++;
+      }
+      return streak;
+    }
+
+    function renderWeekCalendar() {
+      const weekdayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const cells = [];
+
+      for (let daysAgo = 6; daysAgo >= 0; daysAgo--) {
+        const iso = offsetDateISO(daysAgo);
+        const [y, m, d] = iso.split("-").map(Number);
+        const dateObj = new Date(y, m - 1, d);
+        const minsForDay = sessions
+          .filter((s) => s.date === iso)
+          .reduce((sum, s) => sum + s.minutes, 0);
+
+        const isStudied = minsForDay > 0;
+        const isToday = daysAgo === 0;
+
+        cells.push(`
+          <div class="cal-day ${isStudied ? "studied" : ""} ${isToday ? "today" : ""}">
+            <span class="cal-weekday">${isToday ? "Today" : weekdayNames[dateObj.getDay()]}</span>
+            <span class="cal-date">${d}</span>
+            <span class="cal-mins">${isStudied ? `${minsForDay}m` : "—"}</span>
+          </div>
+        `);
+      }
+
+      weekCalendar.innerHTML = cells.join("");
+    }
+
+    function renderDashboard() {
+      weeklyGoalInput.value = weeklyGoalHours;
+      renderWeekCalendar();
+
+      const last7DaysSessions = sessions.filter((s) => {
+        const diff = daysBetween(s.date);
+        return diff >= 0 && diff <= 6;
+      });
+
+      const totalMinutes7Days = last7DaysSessions.reduce((sum, s) => sum + s.minutes, 0);
+      const totalHours7Days = totalMinutes7Days / 60;
+
+      totalHoursStat.textContent = `${totalHours7Days.toFixed(1)} hrs`;
+
+      const pct = Math.min(100, Math.round((totalHours7Days / weeklyGoalHours) * 100));
+      goalPercentStat.textContent = `${pct}%`;
+      goalProgressBar.style.width = `${pct}%`;
+      goalProgressText.textContent = `${totalHours7Days.toFixed(1)} / ${weeklyGoalHours.toFixed(1)} hours completed`;
+
+      const streak = calculateStreak();
+      streakStat.textContent = `${streak} day${streak === 1 ? "" : "s"}`;
+
+      let weakSubjects = [];
+      let lowestConfidence = null;
+
+      if (sessions.length === 0) {
+        weakestSubjectStat.textContent = "No data yet";
+      } else {
+        lowestConfidence = Math.min(...sessions.map((s) => s.confidence));
+        weakSubjects = [
+          ...new Set(sessions.filter((s) => s.confidence === lowestConfidence).map((s) => s.subject))
+        ];
+        weakestSubjectStat.textContent = `${weakSubjects.join(", ")} (${lowestConfidence}/5)`;
+      }
+
+      const subjectTotals = {};
+      last7DaysSessions.forEach((s) => {
+        const key = s.subject.trim();
+        subjectTotals[key] = (subjectTotals[key] || 0) + s.minutes;
+      });
+
+      const entries = Object.entries(subjectTotals).sort((a, b) => b[1] - a[1]);
+      if (entries.length === 0) {
+        subjectChart.innerHTML = `<p class="muted-text">No study sessions logged in the last 7 days.</p>`;
+      } else {
+        const maxMins = Math.max(...entries.map(([, m]) => m));
+        subjectChart.innerHTML = entries
+          .map(([subj, mins]) => {
+            const widthPct = Math.round((mins / maxMins) * 100);
+            const hrs = (mins / 60).toFixed(1);
+            return `
+              <div class="chart-row">
+                <strong>${escapeHTML(subj)}</strong>
+                <div class="chart-track">
+                  <div class="chart-fill" style="width: ${widthPct}%;"></div>
+                </div>
+                <span>${hrs} hrs</span>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      renderAlerts(totalHours7Days);
+      renderAICoach(totalHours7Days, weakSubjects, lowestConfidence, streak);
+    }
+
+    function renderAlerts(totalHours7Days) {
+      const alerts = [];
+
+      const scienceSessions = sessions.filter((s) => s.subject.trim().toLowerCase() === "science");
+      if (scienceSessions.length === 0) {
+        alerts.push({
+          type: "warn",
+          text: "⚠️ You haven’t studied Science for 3+ days. Time to revise it!"
+        });
+      } else {
+        const mostRecentScienceDaysAgo = Math.min(...scienceSessions.map((s) => daysBetween(s.date)));
+        if (mostRecentScienceDaysAgo >= 3) {
+          alerts.push({
+            type: "warn",
+            text: `⚠️ You haven’t studied Science for ${mostRecentScienceDaysAgo} days. Time to revise it!`
+          });
+        } else {
+          alerts.push({
+            type: "good",
+            text: `✅ Science is on track (last studied ${mostRecentScienceDaysAgo === 0 ? "today" : mostRecentScienceDaysAgo + " day(s) ago"}).`
+          });
+        }
+      }
+
+      const remainingHours = Math.max(0, weeklyGoalHours - totalHours7Days);
+      if (remainingHours > 0) {
+        alerts.push({
+          type: "warn",
+          text: `🎯 You’re ${remainingHours.toFixed(1)} hours short of this week’s target.`
+        });
+      } else {
+        alerts.push({
+          type: "good",
+          text: `🎉 You’ve hit your weekly study goal of ${weeklyGoalHours.toFixed(1)} hours!`
+        });
+      }
+
+      alertsList.innerHTML = alerts
+        .map(
+          (a) =>
+            `<div class="alert-item ${a.type === "good" ? "good" : ""}">${escapeHTML(a.text)}</div>`
+        )
+        .join("");
+    }
+
+    function renderAICoach(totalHours7Days, weakSubjects, lowestConfidence, streak) {
+      if (sessions.length === 0) {
+        coachTip1.textContent = "👋 Click 'Load Sample Data' or add your first session to get personalized study coaching.";
+        coachTip2.textContent = "💡 Tip: Use the 25-minute Focus Timer to build steady momentum without burnout.";
+        return;
+      }
+
+      if (weakSubjects.length > 0 && lowestConfidence <= 3) {
+        coachTip1.textContent = `📌 Priority Revision: ${weakSubjects.join(", ")} has your lowest confidence (${lowestConfidence}/5). Do a 25-minute active recall sprint on it today.`;
+      } else {
+        coachTip1.textContent = `🌟 Great confidence across your subjects! Try mixing practice questions to lock in retention.`;
+      }
+
+      const remainingMins = Math.max(0, Math.round((weeklyGoalHours - totalHours7Days) * 60));
+      if (remainingMins > 0) {
+        const dailyPace = Math.ceil(remainingMins / 7);
+        coachTip2.textContent = `⏱️ Goal Pacing: You need ${remainingMins} more mins this week—about ${dailyPace} mins/day keeps you right on schedule (Streak: ${streak} day${streak === 1 ? "" : "s"}).`;
+      } else {
+        coachTip2.textContent = `🏆 Weekly Goal Crushed! Keep your ${streak}-day streak alive with light 15-minute revisions.`;
+      }
+    }
+
+    function renderHistory() {
+      const currentFilter = subjectFilter.value;
+      const uniqueSubjects = [...new Set(sessions.map((s) => s.subject.trim()))].sort();
+      subjectFilter.innerHTML =
+        `<option value="ALL">All Subjects</option>` +
+        uniqueSubjects.map((subj) => `<option value="${escapeHTML(subj)}">${escapeHTML(subj)}</option>`).join("");
+      if (uniqueSubjects.includes(currentFilter)) {
+        subjectFilter.value = currentFilter;
+      }
+
+      const searchTerm = searchInput.value.trim().toLowerCase();
+      const selectedSubj = subjectFilter.value;
+      const fromDate = fromDateFilter.value;
+      const toDate = toDateFilter.value;
+
+      const filtered = [...sessions]
+        .sort((a, b) => {
+          if (b.date !== a.date) return b.date.localeCompare(a.date);
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        })
+        .filter((s) => {
+          if (searchTerm && !s.subject.toLowerCase().includes(searchTerm)) return false;
+          if (selectedSubj !== "ALL" && s.subject.trim() !== selectedSubj) return false;
+          if (fromDate && s.date < fromDate) return false;
+          if (toDate && s.date > toDate) return false;
+          return true;
+        });
+
+      recordCount.textContent = `${filtered.length} session${filtered.length === 1 ? "" : "s"}`;
+
+      if (filtered.length === 0) {
+        historyList.innerHTML = `<p class="muted-text">No matching study sessions found.</p>`;
+        return;
+      }
+
+      historyList.innerHTML = filtered
+        .map(
+          (s) => `
+          <div class="history-item">
+            <div>
+              <strong>${escapeHTML(s.subject)}</strong>
+              <div class="history-meta">
+                <span>📅 ${escapeHTML(s.date)}</span>
+                <span>⏱️ ${s.minutes} mins</span>
+                <span>${CONFIDENCE_EMOJIS[s.confidence] || `${s.confidence}/5`}</span>
+              </div>
+            </div>
+            <div class="history-actions">
+              <button type="button" class="btn-secondary" onclick="startEdit('${s.id}')">Edit</button>
+              <button type="button" class="btn-danger" onclick="deleteSession('${s.id}')">Delete</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    [searchInput, subjectFilter, fromDateFilter, toDateFilter].forEach((el) => {
+      el.addEventListener("input", renderHistory);
+      el.addEventListener("change", renderHistory);
+    });
+
+    clearFiltersBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      subjectFilter.value = "ALL";
+      fromDateFilter.value = "";
+      toDateFilter.value = "";
+      renderHistory();
+    });
+
+    function renderAll() {
+      renderExamCountdown();
+      renderDashboard();
+      renderHistory();
+    }
+
+    dateInput.value = getTodayISO();
+    updateTimerUI();
+    renderAll();
+  </script>
+</body>
+</html>
+
